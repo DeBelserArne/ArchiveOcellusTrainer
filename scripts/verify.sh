@@ -31,14 +31,15 @@ CYCLE_SPECIAL_HITS='[[37,"black-disk"],[65,"black-disk"]]'
 LOADOUT_QUERY="?seed=6&weapon=blowpipe&practice=1"
 LOADOUT_RANGED_WORN='{"weapon":12926,"offhand":null,"helmet":27235,"chest":27238,"legs":27241,"gloves":26235,"cape":28951,"necklace":33639,"feet":31097,"ring":28310,"ammo":11212}'
 LOADOUT_MELEE_WORN='{"weapon":22325,"offhand":null,"helmet":24419,"chest":24420,"legs":24421,"gloves":22981,"cape":21295,"necklace":29801,"feet":31097,"ring":25485,"ammo":11212}'
+LOADOUT_MELEE_SWITCHED='{"weapon":22325,"offhand":null,"helmet":24419,"chest":24420,"legs":24421,"gloves":22981,"cape":21295,"necklace":29801,"feet":31097,"ring":28310,"ammo":11212}'
 LOADOUT_INVENTORY_TAB_X=1164
 LOADOUT_INVENTORY_TAB_Y=745
 LOADOUT_SLOT_X=1125
 LOADOUT_SLOT_Y=508
 LOADOUT_SLOT_DX=39
 LOADOUT_SLOT_DY=32
-LOADOUT_SPECIAL_SLOT=0
-LOADOUT_SWITCHES=8
+LOADOUT_SPECIAL_SLOT=3
+LOADOUT_SWITCH_SLOTS='0 1 4 5 8 9 12'
 LOADOUT_SPECIAL_ORB_X=1140
 LOADOUT_SPECIAL_ORB_Y=157
 LOADOUT_DIVISION_DRAIN=37
@@ -70,7 +71,7 @@ SUPPLY_QUERY="?seed=1&weapon=blowpipe"
 SUPPLY_INVENTORY='[28922,22325,24419,24420,24421,22981,21295,29801,25485,12695,2444,6685,3024,12695,2444,6685,3024,6685,6685,6685,3024,6685,6685,6685,3024,6685,20997,3024]'
 SUPPLY_NAMED_SLOT=0
 SUPPLY_NAMED_MENU='["Equip Tonalztics of Ralos","Drop Tonalztics of Ralos","Examine Tonalztics of Ralos"]'
-SUPPLY_BREW_SLOT=11
+SUPPLY_BREW_SLOT=14
 SUPPLY_HP_AFTER_BREW=115
 SUPPLY_HOVER_NAME_PIXEL="#ff911f"
 KEYBIND_INVENTORY_BUTTON_X=1130
@@ -889,7 +890,7 @@ drive_loadouts() {
   click_panel "$LOADOUT_INVENTORY_TAB_X" "$LOADOUT_INVENTORY_TAB_Y" || return 1
   ab wait 600 >/dev/null
 
-  for slot in $(seq $((LOADOUT_SPECIAL_SLOT + 1)) "$LOADOUT_SWITCHES"); do
+  for slot in $LOADOUT_SWITCH_SLOTS; do
     click_inventory_slot "$slot" || return 1
     ab wait 150 >/dev/null
   done

@@ -5,6 +5,7 @@ Five ticks after each lifeforce hit, Ocellus marks the tile the player starts th
 ## Sub-features
 
 - `explosion-series-start` logs `explosion-series-started` at P4 tick 14 (inner void) and 45 (outer void), two ticks after each lifeforce hit, and plays 12638 on the player's tile.
+- `explosion-tell` raises the spikes around the player's tile at P4 tick 15 (inner void) and 46 (outer void), three ticks after each lifeforce hit and 7 ticks after the void forms, then spins the balls around the player's head on the tick after, and clears before the first mark. The tell is the cue to start the 2-tick dodge rhythm, which is why it sits one tick before the first mark and not on it. It follows the player: the spikes rise where the player stood on the tell tick and each tick after moves the ring to wherever the player is drawn, so a step taken on the tell tick carries the balls with it. The balls sit `ballHeight` (1.15) tiles above the floor, level with the head rather than on the ground; the 3D model subtracts `GROUND_OVERLAY_Y` (−0.49, the group's own base) so that number is read as a height above the floor, not a local offset.
 - `explosion-mark` logs `explosion-marked` at P4 tick 17, 19, 21, 23, 25 and 27 (inner void) and 48 to 58 (outer void), with the tile the player started that tick on, and places the mark on that tile and plays 12537 on the player's tile.
 - `explosion-impact` logs `explosion-resolved` a tick after each mark. The outcome is `hit` with a 16 receipt when the player starts the impact tick on the marked tile, `dodged` when the player starts it 1 tile away, and `avoided` when 2 or more tiles away. The mark bursts either way.
 - `explosion-dodge` cuts the player's attack delay by 3, never below 0, on each `dodged` impact, and records the delay before and after in the outcome's `attackDelay`. A Scythe or a Twisted bow on Rapid then attacks every 2 ticks while each mark is dodged; the full fight's blowpipe on Rapid already attacks every 2 ticks, and keeps doing so through the dodges. A hit or a 2-tile run leaves the delay alone.
@@ -15,7 +16,7 @@ Five ticks after each lifeforce hit, Ocellus marks the tile the player starts th
 
 ## How to get to it (user POV)
 
-- Open `http://127.0.0.1:8002/` and stand still after the lifeforce hit at P4 tick 12. The mark appears under the player at 17, glows halfway through the tick, and a 16 lands at 18.
+- Open `http://127.0.0.1:8002/` and stand still after the lifeforce hit at P4 tick 12. The tell raises spikes around you at 15 and spins balls around you at 16, the mark appears under the player at 17, glows halfway through the tick, and a 16 lands at 18.
 - Click a neighbouring tile on each mark tick, or keep walking, and every mark is left behind.
 - Click the boss, then on each mark tick click one tile away and click the boss again. The blowpipe keeps firing every 2 ticks. A click 2 tiles away runs, so it avoids the mark without the speed-up. Each hit that lands from 17 to 28 takes 60% less off the boss bar.
 - Listen for 12638 and 12537. **Sound effects** and **Area sounds** in the side panel's Sound section start ticked until the player unticks one.

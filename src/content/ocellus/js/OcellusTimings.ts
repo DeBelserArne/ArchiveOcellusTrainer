@@ -1239,6 +1239,11 @@ const GEAR: GearRecipe = {
     "the Quartermaster's Alliance Supplies stock, in the shop's order; the wiki gives no prices, so each stocked item is a cap per player on top of the tier's own carried supplies, and whether the raid shares the stock across the team is not stated",
     wiki(`${OSRS_WIKI}Alliance_Supplies`, 15378420),
   ),
+  switches: selected<readonly GearSlot[]>(
+    ["weapon", "helmet", "chest", "legs", "gloves", "cape", "necklace"],
+    "assumption", "unscaled", "no ring switch: the ring stays as worn, and its bag slot carries the sixth super restore instead; every other slot the two setups differ in carries a spare",
+    NO_WIKI_PRACTICE, owner("inventory layout", "2026-10-25"),
+  ),
   twistedBow: selected({ rapidSpeed: 5, otherSpeed: 6 }, "spec-single", "unscaled", "attack speed by stance: 5 ticks on Rapid, 6 on Accurate and Longrange", TWISTED_BOW_PAGE),
   ralos: selected({ rapidSpeed: span(6), otherSpeed: span(7), range: 7, longrangeRange: 9, hits: 2, hitMaxFraction: 0.75 }, "spec-single", "unscaled", "charged, one-handed thrown: two independent hits, each 0 to 75% of the max ranged hit", RALOS_PAGE),
   division: selected({ energy: 50, accuracyFactor: 1.5, defenceDrainOfMagic: 0.125 }, "spec-single", "unscaled", "+50% accuracy; each hit that deals damage lowers Defence by 12.5% of Magic (10% before 2026-07-22) and, on NPCs, before the second roll; the drain applies as each glaive lands, so a hit the target rejects drains nothing (inferred); rounding not stated, floored (inferred)", RALOS_PAGE),
@@ -1323,6 +1328,23 @@ export const OCELLUS_P4 = {
         { weapon: "scytheOfVitur", helmet: "inquisitorsGreatHelm", chest: "inquisitorsHauberk", legs: "inquisitorsPlateskirt", gloves: "ferociousGloves", cape: "infernalCape", necklace: "amuletOfRancour", feet: "avernicTreadsMax", ring: "ultorRing", ammo: "dragonArrows" },
         "assumption", "unscaled", "owner-named Inquisitor's armour with the Scythe of Vitur on crush, the Amulet of rancour (the owner's first choice over blood fury; both are in cache 2746) and Avernic treads (max) in both setups; gloves, cape and ring are SDK items (assumption)",
         RANCOUR_PAGE, TREADS_PAGE, owner("melee setup"), owner("melee amulet"), owner("boots"),
+      ),
+    }),
+    inventoryLayout: choice("stacked", {
+      stacked: selected<InventoryLayout>(
+        {
+          kind: "slots",
+          specialWeapon: 4,
+          switches: { weapon: 1, gloves: 2, helmet: 5, cape: 6, chest: 9, necklace: 10, legs: 13 },
+          supplies: [3, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28],
+        },
+        "assumption", "unscaled", "the owner's bag: the switch weapon top left, the other setup's armour down the first column, its gloves, cape and necklace down the second, Ralos in the top right corner, and the potions in the wiki's order through the slots that are left, reading left to right and top to bottom",
+        NO_WIKI_PRACTICE, owner("inventory layout", "2026-10-25"),
+      ),
+      "wiki-order": selected<InventoryLayout>(
+        { kind: "in-order" },
+        "assumption", "unscaled", "the trainer's original fill order: the special weapon first, then the other setup's spares in gear order, then the potions, so adding a potion shifts every item below it",
+        NO_WIKI_PRACTICE, owner("inventory layout", "2026-10-25"),
       ),
     }),
     bossMaxHp: choice("cache", {
@@ -1453,6 +1475,7 @@ function resolveChoices(lookup: (name: ChoiceName) => string | undefined, reject
   };
   return {
     setup: pick("setup"),
+    inventoryLayout: pick("inventoryLayout"),
     bossMaxHp: pick("bossMaxHp"),
     entryHpFraction: pick("entryHpFraction"),
     explosions: pick("explosions"),

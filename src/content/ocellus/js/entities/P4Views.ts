@@ -260,6 +260,17 @@ const SPAWN_LOOK: Readonly<Record<VoidKind, number>> = { "inner-void": ORB_LOOK.
 
 export type Cue = Readonly<{ spotAnim: number; loops: boolean }>;
 
+const ORB_CUES: readonly Cue[] = [
+  { spotAnim: SPAWN_LOOK["inner-void"], loops: false },
+  { spotAnim: SPAWN_LOOK["outer-void"], loops: false },
+  { spotAnim: ORB_LOOK.idle.value, loops: true },
+  { spotAnim: ORB_LOOK.despawn.value, loops: false },
+];
+const FRAGMENT_CUES: readonly Cue[] = [
+  { spotAnim: ORB_LOOK.tell.value, loops: false },
+  { spotAnim: ORB_LOOK.regain.value, loops: false },
+];
+
 class Playing {
   ended = false;
   readonly model: CacheRenderInstancedModel;
@@ -404,7 +415,7 @@ export class FragmentFlash extends Entity {
   }
 
   protected override create3dModel(): Model {
-    return new SpotAnimModel(this, () => this.cue);
+    return new SpotAnimModel(this, () => this.cue, FRAGMENT_CUES);
   }
 }
 

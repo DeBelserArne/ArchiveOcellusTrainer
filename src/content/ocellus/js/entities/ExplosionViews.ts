@@ -97,15 +97,91 @@ class ExplosionView extends Entity {
   }
 }
 
+/** The one-off animation that opens an explosion series: spikes rise around the player, then balls spin, following wherever the player is. */
+class TellView extends Entity {
+  private age = 0;
+
+  constructor(region: Region, at: Tile, private readonly follow: (tickPercent: number) => Location3) {
+    super(region, { x: at.x, y: at.y });
+  }
+
+  /** The ring rides the player's drawn position, not the tile they happen to be standing on. */
+  override getPerceivedLocation(tickPercent: number): Location3 {
+    return this.follow(tickPercent);
+  }
+
+  override tick(): void {
+    this.age += 1;
+    if (this.age >= TELL_TICKS) this.dying = 0;
+    const player = this.follow(0);
+    this.location = { x: Math.round(player.x), y: Math.round(player.y) };
+  }
+
+  override get collisionType(): CollisionType {
+    return CollisionType.NONE;
+  }
+
+  override get lineOfSight(): LineOfSightMask {
+    return LineOfSightMask.NONE;
+  }
+
+  override draw(tickPercent: number, context: OffscreenCanvasRenderingContext2D): void {
+    const scale = Settings.tileSize;
+    const player = this.follow(tickPercent);
+    const [cx, cy] = [(player.x + 0.5) * scale, (player.y + 0.5) * scale];
+    const stage = tellStage(this.age);
+    context.save();
+    switch (stage) {
+      case "spikes": {
+        const rise = TELL_RISE_FROM + (1 - TELL_RISE_FROM) * tickPercent;
+        const width = 2 * TELL_SPIKE_HALF_WIDTH * scale;
+        const height = TELL.spikeHeight * scale * rise;
+        context.fillStyle = TELL.spike;
+        for (let spike = 0; spike < TELL.spikes; spike++) {
+          const [x, y] = ringPosition(spike, TELL.spikes, TELL.spikeTiles, 0);
+          context.fillRect(cx + x * scale - width / 2, cy + y * scale - height, width, height);
+        }
+        break;
+      }
+      case "balls": {
+        const size = TELL.ballTiles * scale;
+        context.fillStyle = TELL.ball;
+        for (let index = 0; index < TELL.balls; index++) {
+          const [x, y] = ringPosition(index, TELL.balls, TELL.ballOrbit, 2 * Math.PI * TELL.ballTurns * tickPercent);
+          context.fillRect(cx + x * scale - size / 2, cy + y * scale - size / 2 - TELL.ballHeight * scale, size, size);
+        }
+        break;
+      }
+      default: {
+        const unhandled: never = stage;
+        return unhandled;
+      }
+    }
+    context.restore();
+  }
+
+  protected override create3dModel(): Model {
+    return new TellModel(() => tellStage(this.age));
+  }
+}
+
 export class ExplosionViews {
   private readonly live = new Map<string, ExplosionView>();
+  private tells: TellView[] = [];
 
-  constructor(private readonly region: Region) {}
+  constructor(private readonly region: Region, private readonly playerAt: (tickPercent: number) => Location3) {}
 
   mark(kind: VoidKind, pulse: number, at: RoomTile): void {
     const view = new ExplosionView(this.region, at);
     this.region.addEntity(view);
     this.live.set(`${kind}:${pulse}`, view);
+  }
+
+  /** One tell per series, around the player: the cue to start the 2-tick dodge rhythm. It rides the player until it clears. */
+  tell(at: Tile): void {
+    const view = new TellView(this.region, at, this.playerAt);
+    this.region.addEntity(view);
+    this.tells = [...this.tells, view];
   }
 
   detonate(kind: VoidKind, pulse: number): void {
@@ -118,5 +194,9 @@ export class ExplosionViews {
       view.dying = 0;
     });
     this.live.clear();
+    this.tells.forEach((view) => {
+      view.dying = 0;
+    });
+    this.tells = [];
   }
 }
